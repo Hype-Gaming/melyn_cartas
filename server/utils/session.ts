@@ -1,0 +1,87 @@
+import { createHmac, timingSafeEqual } from 'node:crypto'
+import type { H3Event } from 'h3'
+
+// Sessão do jogador (conta Velvet) em cookie assinado HttpOnly.
+// Os tokens da Velvet ficam só aqui no servidor; o navegador nunca os vê.
+export const SESSION_COOKIE = 'mrc_session'
+const SESSION_MAX_AGE = 60 * 60 * 24 * 7 // 7 dias
+
+export interface UserSession {
+  accessToken: string
+  refreshToken?: string
+  user: { id: string; email: string; name: string }
+  brandSlug: string
+  baseDomain: string
+  expiresAt: number
+}
+
+// Usa SESSION_SECRET se existir. Sem ele, deriva uma chave própria do segredo
+// do painel (ADMIN_SESSION_SECRET ou ADMIN_PASSWORD, já presentes no .env),
+// com rótulo diferente: o cookie do jogador não vale como sessão de admin.
+function sessionSecret(): string {
+  const explicit = useRuntimeConfig().sessionSecret as string
+  if (explicit) return explicit
+  const base = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || ''
+  if (base) return createHmac('sha256', base).update('mrc-player-session-v1').digest('base64url')
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET (ou ADMIN_SESSION_SECRET/ADMIN_PASSWORD) é obrigatório em produção')
+  }
+  return 'dev-session-secret-change-me'
+}
+
+function seal(data: UserSession): string {
+  const payload = Buffer.from(JSON.stringify(data)).toString('base64url')
+  const sig = createHmac('sha256', sessionSecret()).update(payload).digest('base64url')
+  return `${payload}.${sig}`
+}
+
+function unseal(value: string): UserSession | null {
+  const dot = value.indexOf('.')
+  if (dot < 0) return null
+  const payload = value.slice(0, dot)
+  const sig = value.slice(dot + 1)
+  const expected = createHmac('sha256', sessionSecret()).update(payload).digest('base64url')
+  try {
+    const a = Buffer.from(sig)
+    const b = Buffer.from(expected)
+    if (a.length !== b.length || !timingSafeEqual(a, b)) return null
+  } catch {
+    return null
+  }
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString()) as UserSession
+    if (!data.accessToken || !data.expiresAt) return null
+    if (Date.now() > data.expiresAt) return null
+    return data
+  } catch {
+    return null
+  }
+}
+
+export function getUserSession(event: H3Event): UserSession | null {
+  const raw = getCookie(event, SESSION_COOKIE)
+  if (!raw) return null
+  return unseal(raw)
+}
+
+export function setSession(event: H3Event, session: UserSession) {
+  setCookie(event, SESSION_COOKIE, seal(session), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: SESSION_MAX_AGE,
+  })
+}
+
+export function clearUserSession(event: H3Event) {
+  deleteCookie(event, SESSION_COOKIE, { path: '/' })
+}
+
+export function requireSession(event: H3Event): UserSession {
+  const session = getUserSession(event)
+  if (!session) {
+    throw createError({ statusCode: 401, statusMessage: 'Não autenticado', data: { code: 'SESSION_EXPIRED' } })
+  }
+  return session
+}
