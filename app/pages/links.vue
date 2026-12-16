@@ -29,7 +29,7 @@
       <div v-if="!visibleLinks.length" class="empty-state">
         <Icon name="ph:link-break-fill" class="empty-icon" aria-hidden="true" />
         <p>Nenhum link configurado ainda.</p>
-        <small>Os endereços são preenchidos em /admin/visual, na aba Links.</small>
+        <small>Os endereços são preenchidos em Configurações, na aba Links.</small>
       </div>
     </section>
   </div>

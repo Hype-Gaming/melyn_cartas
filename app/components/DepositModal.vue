@@ -86,7 +86,7 @@
                             </div>
 
                             <!-- QR Code -->
-                            <div class="qr-code-wrapper">
+                            <div v-if="depositData?.qr_code" class="qr-code-wrapper">
                                 <img
                                     :src="depositData?.qr_code"
                                     alt="QR Code PIX"

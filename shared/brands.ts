@@ -16,7 +16,7 @@ export const BRANDS: BrandConfig[] = [
     slug: 'esportiva',
     name: 'Esportiva',
     baseDomain: 'bet.br',
-    apiBaseUrl: 'https://routes-eb.grupoautoma.com',
+    apiBaseUrl: '',
     userCollection: 'users_eb',
     affiliateUrl: 'https://esportiva.bet.br/?src=uvsmqnryjtwjvnlaakjynnnrf&utm_source=381780'
   }

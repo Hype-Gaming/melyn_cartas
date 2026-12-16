@@ -34,7 +34,7 @@ const depositState = reactive<DepositState>({
 })
 
 export const useDeposit = () => {
-  const { user, token, cookieKey, fetchUserProfile, apiBaseUrl, brandSlug, baseDomain } = useAuth()
+  const { user, token, fetchUserProfile, brandSlug } = useAuth()
 
   // Abrir modal
   const openModal = () => {
@@ -56,7 +56,7 @@ export const useDeposit = () => {
 
   // Criar depósito
   const createDeposit = async (amount: number): Promise<{ success: boolean; message?: string }> => {
-    if (!token.value || !cookieKey.value) {
+    if (!token.value) {
       return { success: false, message: 'Usuário não autenticado' }
     }
 
@@ -68,14 +68,11 @@ export const useDeposit = () => {
     depositState.error = null
 
     try {
-      const response = await $fetch<DepositResponse>(`${apiBaseUrl.value}/api/deposit`, {
+      const response = await $fetch<DepositResponse>('/api/routes/deposit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token.value}`,
-          'X-Brand-Slug': brandSlug.value,
-          'X-Base-Domain': baseDomain.value,
-          'X-Cactus-Cookie-Key': cookieKey.value.toString()
+          'Authorization': `Bearer ${token.value}`
         },
         body: {
           amount: String(amount)

@@ -1,5 +1,5 @@
 // Composable de Autenticação - Irmandade Club
-// Integração com API Cactus
+// Integração com Velvet pelo servidor do aplicativo
 //
 // Marca única (esportiva): o login autentica contra ela e a marca fica guardada
 // na sessão, usada nas chamadas seguintes (perfil, jogo, depósito, validação admin).
@@ -38,7 +38,7 @@ export interface LoginResponse {
   token_type: string
   expires_in: number
   user: User
-  cookie_key: number
+  cookie_key: number | null
   cookies_path: string
   brand_slug: string
   base_domain: string
@@ -87,7 +87,8 @@ export const useAuth = () => {
   // Carregar estado do localStorage ao inicializar
   const loadAuthState = () => {
     if (import.meta.client) {
-      const savedAuth = localStorage.getItem('irmandade_auth')
+      localStorage.removeItem('irmandade_auth')
+      const savedAuth = localStorage.getItem('melyn_velvet_auth')
       if (savedAuth) {
         try {
           const parsed = JSON.parse(savedAuth)
@@ -114,7 +115,7 @@ export const useAuth = () => {
   // Salvar estado no localStorage
   const saveAuthState = () => {
     if (import.meta.client) {
-      localStorage.setItem('irmandade_auth', JSON.stringify({
+      localStorage.setItem('melyn_velvet_auth', JSON.stringify({
         user: authState.user,
         token: authState.token,
         cookieKey: authState.cookieKey,
@@ -139,7 +140,7 @@ export const useAuth = () => {
     authState.apiBaseUrl = DEFAULT_BRAND.apiBaseUrl
     authState.userCollection = DEFAULT_BRAND.userCollection
     if (import.meta.client) {
-      localStorage.removeItem('irmandade_auth')
+      localStorage.removeItem('melyn_velvet_auth')
     }
   }
 
@@ -150,11 +151,11 @@ export const useAuth = () => {
 
   // Buscar perfil do usuário (inclui wallet/balance)
   const fetchUserProfile = async (): Promise<void> => {
-    if (!authState.token || !authState.cookieKey) return
+    if (!authState.token) return
 
     authState.profileLoading = true
     try {
-      const response = await $fetch<UserProfileResponse>(`${authState.apiBaseUrl}/api/auth/user`, {
+      const response = await $fetch<UserProfileResponse>('/api/routes/user', {
         method: 'GET',
         params: {
           collection: authState.userCollection
@@ -163,7 +164,7 @@ export const useAuth = () => {
           'Authorization': `Bearer ${authState.token}`,
           'X-Brand-Slug': authState.brandSlug,
           'X-Base-Domain': authState.baseDomain,
-          'X-Cactus-Cookie-Key': authState.cookieKey.toString()
+          'X-Cactus-Cookie-Key': authState.cookieKey?.toString() || ''
         }
       })
 
@@ -188,8 +189,8 @@ export const useAuth = () => {
 
       // Verificar se precisa KYC - o campo está dentro de userInfo ou user_info
       const userInfo = (response as any).userInfo || (response as any).user_info
-      const kycValidatedAt = userInfo?.kyc_validated_at
-      authState.needsKyc = !kycValidatedAt || kycValidatedAt === '' || kycValidatedAt === null
+      const kycValidatedAt = userInfo?.kyc_validated_at || response.kyc_validated_at
+      authState.needsKyc = (response as any).kyc_known === true && !kycValidatedAt
       authState.kycChecked = true
 
       console.log('KYC Check:', { kycValidatedAt, needsKyc: authState.needsKyc })
@@ -256,7 +257,7 @@ export const useAuth = () => {
 
           authState.user = response.user
           authState.token = response.access_token
-          authState.cookieKey = response.cookie_key
+          authState.cookieKey = null
           authState.isAuthenticated = true
 
           saveAuthState()
@@ -318,29 +319,9 @@ export const useAuth = () => {
   const logout = async (destination = '/auth/login') => {
     loading.value = true
 
-    try {
-      if (authState.token && authState.cookieKey) {
-        await $fetch(`${authState.apiBaseUrl}/api/auth/logout`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${authState.token}`,
-            'X-Brand-Slug': authState.brandSlug,
-            'X-Base-Domain': authState.baseDomain,
-            'X-Cactus-Cookie-Key': authState.cookieKey.toString()
-          },
-          body: {
-            cookie_key: authState.cookieKey.toString()
-          }
-        })
-      }
-    } catch (err) {
-      console.error('Erro no logout:', err)
-    } finally {
-      clearAuth()
-      loading.value = false
-      await navigateTo(destination)
-    }
+    clearAuth()
+    loading.value = false
+    await navigateTo(destination)
   }
 
   // Verificar se usuário está autenticado

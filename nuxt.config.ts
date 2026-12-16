@@ -27,8 +27,9 @@ export default defineNuxtConfig({
   ssr: false,
 
   runtimeConfig: {
+    velvetApiKey: process.env.NUXT_VELVET_API_KEY || process.env.VELVET_API_KEY || '',
     public: {
-      routesApiBase: process.env.NUXT_PUBLIC_ROUTES_API_BASE || process.env.ROUTES_API_BASE || 'https://routes-eb.grupoautoma.com',
+      routesApiBase: process.env.NUXT_PUBLIC_ROUTES_API_BASE || process.env.ROUTES_API_BASE || 'http://127.0.0.1:50493',
       turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA'
     }
   },

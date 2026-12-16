@@ -12,8 +12,7 @@ const items = [
   { to: '/admin', label: 'Visão geral', icon: 'ph:chart-line-up-bold' },
   { to: '/admin/usuarios', label: 'Usuários', icon: 'ph:users-bold' },
   { to: '/admin/depositos', label: 'Depósitos', icon: 'ph:hand-coins-bold' },
-  { to: '/admin/visual', label: 'Visual do app', icon: 'ph:palette-bold' },
-  { to: '/admin/manutencao', label: 'Manutenção', icon: 'ph:wrench-bold' },
+  { to: '/admin/configuracoes', label: 'Configurações', icon: 'ph:gear-six-bold' },
   { to: '/admin/webhook', label: 'Liberar acesso', icon: 'ph:plug-bold' }
 ]
 </script>

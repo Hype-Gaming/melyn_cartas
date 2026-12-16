@@ -74,7 +74,7 @@ const emit = defineEmits<{
 
 const { brandName, affiliateUrl } = useAuth()
 
-// Mesmo link de cadastro do login: /admin/visual (aba Links) manda,
+// Mesmo link de cadastro do login: Configurações (aba Links) manda,
 // a URL de afiliado da marca é fallback.
 const registerUrl = computed(() => appConfig.value.links.register || affiliateUrl.value)
 

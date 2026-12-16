@@ -3,8 +3,8 @@
     <div class="visual-wrap">
       <header class="visual-topbar">
         <div>
-          <h1><Icon name="ph:palette-bold" /> Visual do app</h1>
-          <p>As alterações salvas entram no app após atualizar a página.</p>
+          <h1><Icon name="ph:gear-six-bold" /> Configurações</h1>
+          <p>Gerencie os links, aparência, conteúdos e operação do aplicativo.</p>
         </div>
         <span class="save-state" :class="{ dirty: isDirty }" role="status">
           <Icon :name="isDirty ? 'ph:circle-fill' : 'ph:check-circle-bold'" aria-hidden="true" />
@@ -22,7 +22,7 @@
       <div v-if="loading" class="state-card">Carregando configuração...</div>
 
       <template v-else>
-        <nav class="tabs" aria-label="Seções da configuração visual">
+        <nav class="tabs" aria-label="Seções das configurações">
           <button
             v-for="tab in tabs"
             :key="tab.id"
@@ -70,9 +70,27 @@
         </section>
 
         <section v-show="abaAtiva === 'links'" class="panel">
-          <h2>Links</h2>
+          <div class="panel-head">
+            <div>
+              <h2>Links</h2>
+              <p class="hint">Os endereços são usados no aplicativo imediatamente depois de publicar.</p>
+            </div>
+          </div>
+          <div class="register-link-card">
+            <div>
+              <strong>Link de cadastro (Cadastre-se)</strong>
+              <p>Usado no botão “Criar conta” da tela de login e na verificação de identidade.</p>
+            </div>
+            <label class="field">
+              <span>URL de cadastro</span>
+              <input v-model="draft.links.register" type="url" placeholder="https://..." />
+            </label>
+            <a v-if="safePreviewUrl(draft.links.register)" :href="safePreviewUrl(draft.links.register)!" target="_blank" rel="noopener noreferrer" class="ghost-btn">
+              <Icon name="ph:arrow-square-out-bold" /> Testar link
+            </a>
+          </div>
           <div class="form-grid">
-            <label v-for="field in linkFields" :key="field.key" class="field">
+            <label v-for="field in otherLinkFields" :key="field.key" class="field">
               <span>{{ field.label }}</span><input v-model="draft.links[field.key]" type="url" placeholder="https://..." />
             </label>
           </div>
@@ -286,7 +304,12 @@ const toastType = ref<'ok' | 'error'>('ok')
 const versions = ref<Array<{ _id: string; publishedAt: string; publishedBy: string }>>([])
 
 const validTab = (value: unknown): value is TabId => tabs.some(tab => tab.id === value)
-const abaAtiva = computed<TabId>(() => validTab(route.query.tab) ? route.query.tab : 'marca')
+const abaAtiva = computed<TabId>(() => {
+  if (validTab(route.query.tab)) return route.query.tab
+  // A central de Configurações abre diretamente nos links, que são o ajuste
+  // mais frequente e incluem o botão "Cadastre-se" do login.
+  return route.path === '/admin/configuracoes' ? 'links' : 'marca'
+})
 
 const selecionarAba = (tab: TabId) => {
   router.replace({ query: { ...route.query, tab } })
@@ -326,6 +349,7 @@ const linkFields: Array<{ key: LinkKey; label: string }> = [
   { key: 'telegram', label: 'Telegram canal' }, { key: 'telegramSupport', label: 'Telegram suporte' },
   { key: 'instagram', label: 'Instagram' }, { key: 'site', label: 'Site' }
 ]
+const otherLinkFields = linkFields.filter(field => field.key !== 'register')
 
 const featureFields: Array<{ key: FeatureKey; label: string }> = [
   { key: 'home', label: 'Início' }, { key: 'games', label: 'Jogos' },
@@ -387,7 +411,7 @@ const saveConfig = async () => {
     applyDraft(result.data)
     await loadAppConfig(true)
     applyTheme(result.data)
-    notify('Configuração visual salva.')
+    notify('Configurações publicadas.')
   } catch (error: any) {
     notify(error?.data?.message || 'Erro ao salvar a configuração.', 'error')
   } finally {
@@ -443,14 +467,14 @@ const addRankingBanner = () => draft.banners.push({ id: `ranking-${Date.now()}`,
 const removeBanner = (id: string) => { const index = draft.banners.findIndex(banner => banner.id === id); if (index >= 0) draft.banners.splice(index, 1) }
 const safePreviewUrl = (value: string | null) => {
   if (!value) return null
-  try { const parsed = new URL(value, window.location.origin); return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : null } catch { return null }
+  try { const parsed = new URL(value); return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : null } catch { return null }
 }
 
 watch(needsLogin, value => { if (!value) loadConfig() })
 onMounted(() => { if (!needsLogin.value) loadConfig() })
 watch(needsLogin, (trancado) => { if (!trancado) loadConfig() })
 onBeforeUnmount(() => window.clearTimeout(toastTimer))
-useHead({ title: 'Visual do app - Painel Admin' })
+useHead({ title: 'Configurações - Painel Admin' })
 </script>
 
 <style scoped>
@@ -494,6 +518,9 @@ useHead({ title: 'Visual do app - Painel Admin' })
 .panel h2 { margin: 0 0 20px; font-size: 18px; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .panel-head > div h2 { margin-bottom: 5px; }
+.register-link-card { display: grid; grid-template-columns: minmax(200px, .8fr) minmax(280px, 1.4fr) auto; align-items: end; gap: 16px; margin-bottom: 20px; padding: 18px; border: 1px solid color-mix(in srgb, var(--adm-accent) 42%, var(--adm-border)); border-radius: 12px; background: color-mix(in srgb, var(--adm-accent) 8%, var(--adm-panel)); }
+.register-link-card strong { display: block; margin-bottom: 5px; }
+.register-link-card p { margin: 0; color: var(--adm-muted); font-size: 13px; line-height: 1.45; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .field { display: grid; gap: 7px; color: var(--adm-text); font-size: 13px; font-weight: 700; }
 .field.wide { grid-column: 1 / -1; }
@@ -534,6 +561,7 @@ input:focus, textarea:focus { border-color: var(--adm-accent); box-shadow: 0 0 0
 @media (max-width: 980px) { .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 780px) {
   .visual-topbar, .panel-head { align-items: stretch; flex-direction: column; }
+  .register-link-card { grid-template-columns: 1fr; }
   .form-grid, .color-grid, .media-grid { grid-template-columns: 1fr; }
   .toggle-grid { grid-template-columns: repeat(2, 1fr); }
   .menu-row { grid-template-columns: 1fr 1fr; padding-bottom: 14px; border-bottom: 1px solid var(--adm-border); }
