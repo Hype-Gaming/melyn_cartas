@@ -27,8 +27,13 @@ export default defineNuxtConfig({
   ssr: false,
 
   runtimeConfig: {
+    // Sessão do jogador (cookie assinado). Opcional: sem ela, o servidor deriva
+    // a chave do segredo do painel admin (ver server/utils/session.ts).
+    sessionSecret: process.env.SESSION_SECRET || process.env.NUXT_SESSION_SECRET || '',
+    // API da Velvet, chamada direto pelo servidor, sem chave de aplicativo.
+    velvetspinApiBase: process.env.NUXT_VELVETSPIN_API_BASE || 'https://api.velvetspin.live',
+    velvetspinSiteOrigin: process.env.NUXT_VELVETSPIN_SITE_ORIGIN || 'https://velvetspin.fun',
     public: {
-      routesApiBase: process.env.NUXT_PUBLIC_ROUTES_API_BASE || process.env.ROUTES_API_BASE || 'https://routes-eb.grupoautoma.com',
       turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA'
     }
   },

@@ -69,7 +69,7 @@ docs/
 
 | API | URL | Uso |
 |---|---|---|
-| Auth / Start Game | `https://routes-eb.grupoautoma.com` | Login, iniciar iframe do jogo |
+| Auth / Start Game | ~~`https://routes-eb.grupoautoma.com`~~ → Velvet direta (`https://api.velvetspin.live`, pelo servidor; ver README, "Integração com a Velvet") | Login, saldo, PIX, iniciar iframe do jogo |
 | Signal Config | `https://api-apps-server.automagroup.com.br` | Config do WebSocket por jogo (retorna 404 atualmente → fallback hardcoded) |
 | Catalogador | `https://casino-data.grupoautoma.com` | Histórico de resultados por jogo |
 | WebSocket Sinais | `wss://ws-signals.grupoautoma.com/ws` | Sinais ao vivo (subscribe por collection + name) |

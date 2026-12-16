@@ -14,10 +14,7 @@
             <!-- Informativo -->
             <div class="info-banner">
                 <Icon name="ph:info-bold" />
-                <span
-                    >Use suas credenciais da
-                    <strong>esportiva.bet.br</strong></span
-                >
+                <span>Use suas credenciais da <strong>plataforma</strong></span>
             </div>
 
             <form @submit.prevent="handleLogin" class="login-form">
@@ -97,7 +94,7 @@
                         class="create-link"
                     >
                         <Icon name="ph:plus-circle-bold" />
-                        Criar conta na {{ brand.name }}
+                        Criar conta na plataforma
                     </a>
                 </div>
             </div>
@@ -125,7 +122,7 @@ const { login, loading, error, isAuthenticated } = useAuth();
 const { config: appConfig } = useVisualConfig();
 const runtimeConfig = useRuntimeConfig();
 
-// O link de cadastro é o configurado em /admin/visual (aba Links).
+// O link de cadastro é o configurado em Configurações, na aba Links.
 // A URL de afiliado da marca fica só como fallback quando o campo está vazio.
 const registerUrl = (brand: BrandConfig) =>
     appConfig.value.links.register || brand.affiliateUrl;

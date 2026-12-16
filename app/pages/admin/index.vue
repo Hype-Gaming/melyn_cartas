@@ -48,22 +48,6 @@
     <AdminActivityChart :days="activityDays" :loading="loadingActivity" :error="activityError" />
   </section>
 
-  <section class="adm-section adm-panel">
-    <div class="adm-panel-head"><h2><Icon name="ph:gear-six-bold" /> Configurações</h2></div>
-    <label class="adm-field-label" for="support-input">WhatsApp de suporte (link ou número)</label>
-    <div class="adm-ftd">
-      <input id="support-input" v-model="supportInput" type="text" class="adm-input" placeholder="https://wa.me/message/XXXX ou 5571993870957" />
-      <button class="adm-btn-primary" :disabled="savingSupport" @click="saveSupport">
-        <Icon name="ph:check-bold" /> Salvar
-      </button>
-    </div>
-    <p class="adm-field-hint">
-      Botão "Falar com o suporte" na tela de bloqueio.
-      <a v-if="supportHref" :href="supportHref" target="_blank" rel="noopener noreferrer" class="adm-wa">
-        <Icon name="ph:whatsapp-logo-bold" /> testar link
-      </a>
-    </p>
-  </section>
 </template>
 
 <script setup lang="ts">
@@ -73,8 +57,7 @@ const { needsLogin } = useAdmin()
 const {
   metrics, riskFilter,
   activityDays, loadingActivity, activityError,
-  supportInput, supportHref, savingSupport, saveSupport,
-  fetchStats, fetchActivity, fetchSupport
+  fetchStats, fetchActivity
 } = useAdminData()
 
 const dTotal = useCountUp(() => metrics.totalUsers)
@@ -94,7 +77,7 @@ const verEmRisco = () => {
 
 onMounted(() => {
   // O portao de login dispara refreshAll pelo layout; aqui so evitamos o 401.
-  if (!needsLogin.value) Promise.all([fetchStats(), fetchActivity(), fetchSupport()])
+  if (!needsLogin.value) Promise.all([fetchStats(), fetchActivity()])
 })
 </script>
 
