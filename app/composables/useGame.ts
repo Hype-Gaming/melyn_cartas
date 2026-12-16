@@ -13,7 +13,7 @@ export interface GameSignalConfig {
 export type StartGameErrorCode = 'KYC_REQUIRED' | 'START_GAME_REJECTED' | 'SESSION_EXPIRED' | null
 
 export const useGame = () => {
-  const { token, cookieKey, clearAuth, brandSlug, user, setKycRequired } = useAuth()
+  const { isAuthenticated, clearAuth, setKycRequired } = useAuth()
   const { getGameRouteConfig, getSignalUrl } = useGameRoutes()
   
   const gameUrl = ref<string>('')
@@ -80,7 +80,7 @@ export const useGame = () => {
 
 
   const startGame = async (gameId: string, platform: 'WEB' | 'MOBILE' = 'WEB'): Promise<string | null> => {
-    if (!token.value) {
+    if (!isAuthenticated.value) {
       error.value = 'Usuário não autenticado'
       return null
     }
@@ -99,6 +99,7 @@ export const useGame = () => {
       const response = await $fetch<{
         success: boolean
         game_url?: string
+        launchUrl?: string
         payload?: {
           error: boolean
           description: string
@@ -111,22 +112,19 @@ export const useGame = () => {
         code?: Exclude<StartGameErrorCode, null>
       }>('/api/routes/start-game', {
         method: 'GET',
+        credentials: 'include',
         params: {
           slug,
           platform,
           use_demo: 0
-        },
-        headers: {
-          'Authorization': `Bearer ${token.value}`,
-          'X-Brand-Slug': brandSlug.value,
-          'X-Cactus-Cookie-Key': String(cookieKey.value || ''),
-          'X-App-User-Email': user.value?.email || ''
         }
       })
 
-      if (response.success && response.game_url) {
-        gameUrl.value = response.game_url
-        return response.game_url
+      // A sessão vai no cookie; o servidor devolve a mesma URL em game_url e launchUrl.
+      const launch = response.game_url || response.launchUrl
+      if (response.success && launch) {
+        gameUrl.value = launch
+        return launch
       }
 
       // Tenta pegar do payload se não veio direto

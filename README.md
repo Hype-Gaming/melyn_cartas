@@ -92,6 +92,13 @@ considera Approved pago, Expired, Refused e Removed falhas e os demais estados
 pendentes. Para abrir o jogo, o servidor envia provedor e slug a
 `POST /game/init` e devolve a URL do iframe.
 
+No front, `useAuth` lê a sessão em `GET /api/session` (o middleware global
+pergunta antes da primeira navegação) e apaga as chaves antigas
+`melyn_velvet_auth`/`irmandade_auth` do `localStorage`. O modal de PIX consulta o
+status a cada 5 s por até 10 minutos e confirma sozinho (ou avisa que expirou).
+O iframe do jogo usa `referrerpolicy="strict-origin-when-cross-origin"`, que é o
+que libera a transmissão ao vivo.
+
 A versão no ar de 23/10/2026 (branch `producao-no-ar-2026-10-23`) foi incorporada à main neste card.
 
 ## Deploy com PM2

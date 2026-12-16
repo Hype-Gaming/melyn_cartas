@@ -438,6 +438,7 @@
             frameborder="0"
             allowfullscreen
             allow="autoplay; fullscreen"
+            referrerpolicy="strict-origin-when-cross-origin"
             class="game-iframe"
           ></iframe>
           
